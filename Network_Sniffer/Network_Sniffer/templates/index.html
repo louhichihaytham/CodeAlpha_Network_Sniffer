@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Packet monitor</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+<header>
+  <h1>Packet monitor</h1>
+  <span class="pill"><span class="live" id="live"></span><span id="state">Capturing</span></span>
+  <span class="pill mono">iface {{ iface }}</span>
+  <span class="pill mono">filter {{ bpf }}</span>
+  <span class="pill" id="uptime">0s</span>
+  <span class="sp"></span>
+  <button id="pauseBtn">Pause capture</button>
+  <button id="clearBtn">Clear data</button>
+  <a href="/api/export.csv"><button>Export CSV</button></a>
+</header>
+
+<main>
+  <div class="card kpi"><span>Packets</span><b id="k_pkts">0</b></div>
+  <div class="card kpi"><span>Data captured</span><b id="k_bytes">0 B</b></div>
+  <div class="card kpi"><span>Packets / sec</span><b id="k_pps">0</b></div>
+  <div class="card kpi"><span>Throughput</span><b id="k_bps">0 bps</b></div>
+  <div class="card kpi"><span>Hosts seen</span><b id="k_hosts">0</b></div>
+  <div class="card kpi"><span>Alerts</span><b id="k_alerts">0</b></div>
+
+  <div class="card hero">
+    <h2>Traffic over the last 90 seconds</h2>
+    <canvas id="chart"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--accent)"></i>Packets per second</span>
+      <span><i class="dot" style="background:var(--warn)"></i>Bits per second</span>
+    </div>
+  </div>
+  <div class="card proto">
+    <h2>Protocols</h2>
+    <canvas id="donut" style="height:170px"></canvas>
+    <div class="legend" id="protoLegend"></div>
+  </div>
+
+  <div class="card third"><h2>Top senders (bytes)</h2><div id="top_src"></div></div>
+  <div class="card third"><h2>Top receivers (bytes)</h2><div id="top_dst"></div></div>
+  <div class="card third"><h2>Busiest destination ports</h2><div id="ports"></div></div>
+
+  <div class="card half"><h2>Busiest conversations</h2><div id="convs"></div></div>
+  <div class="card half"><h2>Domains seen (DNS, HTTP host, TLS SNI)</h2><div id="domains"></div></div>
+
+  <div class="card full"><h2>Alerts</h2><div id="alerts"></div></div>
+
+  <div class="card full">
+    <h2>Live packets</h2>
+    <div class="tools">
+      <input id="q" placeholder="Filter by IP, port, protocol or text, e.g. 192.168.1.5 or dns" aria-label="Filter packets">
+      <select id="pf" aria-label="Protocol"><option value="">All protocols</option></select>
+      <button id="follow" aria-pressed="true">Auto-scroll: on</button>
+    </div>
+    <div class="tablewrap" id="tw">
+      <table><thead><tr><th>#</th><th>Time</th><th>Protocol</th><th>Source</th><th>Destination</th>
+        <th>Size</th><th>Info</th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+  </div>
+</main>
+
+<aside id="detail" aria-label="Packet details">
+  <button id="closeDetail" style="float:right">Close</button>
+  <h3 id="dTitle">Packet</h3>
+  <dl id="dList"></dl>
+  <h3>Hex dump (first 256 bytes)</h3>
+  <pre id="dHex" class="mono"></pre>
+</aside>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
